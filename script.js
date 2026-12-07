@@ -63,11 +63,11 @@ const weekdayTimes = [
 
 const saturdayTimes = [
     [495, 535],
-    [550, 590],
-    [610, 650],
-    [665, 700],
-    [725, 765],
-    [780, 820]
+    [555, 595],
+    [615, 655],
+    [675, 715],
+    [735, 775],
+    [790, 830]
 ];
 
 const dayNames = [
@@ -174,6 +174,27 @@ function updateSchoolTime() {
         return;
     }
 
+    if (
+    day === 6 &&
+    (
+        (currentTime >= 535 && currentTime < 555) ||
+        (currentTime >= 715 && currentTime < 735)
+    )
+) {
+    const next = lessons[nextIndex];
+
+    const difference = times[nextIndex][0] - currentTime;
+
+    setStatus(
+        "СЕЙЧАС СТОЛОВАЯ",
+        "🍽️ Столовая",
+        currentTime < 555 ? "08:55 – 09:15" : "11:55 – 12:15",
+        `${getEmoji(next)} ${next}`,
+        `${difference} мин`,
+        "До начала следующего урока"
+    );
+    return;
+}
     const next = lessons[nextIndex];
     const nextStart = times[nextIndex][0];
     const difference = nextStart - currentTime;
