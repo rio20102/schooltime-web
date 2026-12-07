@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "schooltime-v1";
+const CACHE_NAME = "schooltime-v2";
 
 const FILES_TO_CACHE = [
     "./",
@@ -36,13 +36,25 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
     if (event.request.method !== "GET") return;
 
-    event.respondWith(
-        caches.match(event.request).then(cachedResponse => {
-            if (cachedResponse) {
-                return cachedResponse;
-            }
+    const url = new URL(event.request.url);
 
-            return fetch(event.request);
-        })
+    if (url.origin !== self.location.origin) return;
+
+    event.respondWith(
+        fetch(event.request)
+            .then(response => {
+                if (response.ok) {
+                    const copy = response.clone();
+
+                    caches.open(CACHE_NAME).then(cache => {
+                        cache.put(event.request, copy);
+                    });
+                }
+
+                return response;
+            })
+            .catch(() => {
+                return caches.match(event.request);
+            })
     );
 });
