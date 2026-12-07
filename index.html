@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101116">
+    <title>SchoolTime</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+    <main class="app">
+        <header class="header">
+            <div>
+                <div class="greeting">ТВОЁ РАСПИСАНИЕ</div>
+                <h1>SchoolTime</h1>
+            </div>
+            <div class="day-icon">📚</div>
+        </header>
+
+        <section class="date-section">
+            <span id="current-day">ПОНЕДЕЛЬНИК</span>
+            <span id="current-date"></span>
+        </section>
+
+        <section class="main-card">
+            <div class="status" id="status">ЗАГРУЗКА...</div>
+            <h2 id="subject">Подожди немного</h2>
+            <div class="lesson-time" id="lesson-time">--:--</div>
+
+            <div class="card-divider"></div>
+
+            <div class="next-label">СЛЕДУЮЩИЙ УРОК</div>
+            <div class="next-subject" id="next-subject">Загрузка...</div>
+            <div class="countdown" id="countdown">--</div>
+            <div class="countdown-label" id="countdown-label">
+                До начала следующего урока
+            </div>
+        </section>
+
+        <nav class="navigation">
+            <button class="nav-button active" id="home-button">
+                <span>⌂</span>
+                Главная
+            </button>
+            <button class="nav-button" id="schedule-button">
+                <span>▦</span>
+                Расписание
+            </button>
+        </nav>
+
+        <section id="schedule-section" class="schedule-section hidden">
+            <h2>Расписание недели</h2>
+            <div id="schedule-list"></div>
+        </section>
+
+        <footer>SchoolTime · Твой школьный помощник</footer>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+    });
+}
+</script>
+</body>
+</html>
