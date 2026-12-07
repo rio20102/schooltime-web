@@ -124,12 +124,19 @@ function updateSchoolTime() {
     const lessons = schedule[day];
 
     if (!lessons) {
-        setStatus("ВЫХОДНОЙ", "Можно отдыхать", "--:--",
-            "На сегодня уроков нет", "Хорошего отдыха!");
+        setStatus(
+            "ВЫХОДНОЙ",
+            "Можно отдыхать",
+            "--:--",
+            "На сегодня уроков нет",
+            "—",
+            "Хорошего отдыха!"
+        );
         return;
     }
 
-    const times = (day === 6 ? saturdayTimes : weekdayTimes).slice(0, lessons.length);
+    const times = (day === 6 ? saturdayTimes : weekdayTimes)
+        .slice(0, lessons.length);
 
     const currentIndex = times.findIndex(([start, end]) =>
         currentTime >= start && currentTime < end
@@ -142,42 +149,34 @@ function updateSchoolTime() {
     if (currentIndex !== -1) {
         const subject = lessons[currentIndex];
         const next = lessons[currentIndex + 1];
+        const minutesLeft = times[currentIndex][1] - currentTime;
 
         setStatus(
             "СЕЙЧАС УРОК",
             `${getEmoji(subject)} ${subject}`,
             `${formatTime(times[currentIndex][0])} – ${formatTime(times[currentIndex][1])}`,
-            next ? `${getEmoji(next)} ${next}` : "На сегодня больше нет уроков",
-            next ? `Далее: ${formatTime(times[currentIndex + 1][0])}` : "Можно отдыхать"
+            next ? `${getEmoji(next)} ${next}` : "Больше уроков сегодня нет",
+            `${minutesLeft} мин`,
+            "До конца текущего урока"
         );
-
         return;
     }
 
     if (nextIndex === -1) {
-        setStatus("УРОКИ ЗАКОНЧИЛИСЬ", "Можно отдыхать",
-            "--:--", "На сегодня больше нет уроков", "Хорошего отдыха!");
+        setStatus(
+            "УРОКИ ЗАКОНЧИЛИСЬ",
+            "Можно отдыхать",
+            "--:--",
+            "На сегодня больше нет уроков",
+            "—",
+            "Хорошего отдыха!"
+        );
         return;
     }
 
     const next = lessons[nextIndex];
     const nextStart = times[nextIndex][0];
     const difference = nextStart - currentTime;
-
-    if (day !== 6 && currentTime >= 645 && currentTime < 665) {
-        setStatus(
-            "СЕЙЧАС СТОЛОВАЯ",
-            "🍽️ Столовая",
-            "10:45 – 11:05",
-            `${getEmoji(next)} ${next}`,
-            "После столовой"
-        );
-        return;
-    }
-
-    const status = currentTime < times[0][0]
-        ? "ПЕРВЫЙ УРОК СЕГОДНЯ"
-        : "ПЕРЕМЕНА";
 
     const hours = Math.floor(difference / 60);
     const minutes = difference % 60;
@@ -186,25 +185,40 @@ function updateSchoolTime() {
         ? `${hours} ч ${minutes} мин`
         : `${minutes} мин`;
 
+    if (day !== 6 && currentTime >= 645 && currentTime < 665) {
+        setStatus(
+            "СЕЙЧАС СТОЛОВАЯ",
+            "🍽️ Столовая",
+            "10:45 – 11:05",
+            `${getEmoji(next)} ${next}`,
+            countdown,
+            "До начала следующего урока"
+        );
+        return;
+    }
+
+    const status = currentTime < times[0][0]
+        ? "ПЕРВЫЙ УРОК СЕГОДНЯ"
+        : "ПЕРЕМЕНА";
+
     setStatus(
         status,
         `${getEmoji(next)} ${next}`,
         `Начало: ${formatTime(nextStart)}`,
+        `${getEmoji(next)} ${next}`,
         countdown,
         "До начала следующего урока"
     );
 }
 
-function setStatus(status, subject, time, next, countdown) {
+function setStatus(status, subject, time, nextSubject, countdown, countdownLabel) {
     document.getElementById("status").textContent = status;
     document.getElementById("subject").textContent = subject;
     document.getElementById("lesson-time").textContent = time;
-    document.getElementById("next-subject").textContent = next;
+    document.getElementById("next-subject").textContent = nextSubject;
     document.getElementById("countdown").textContent = countdown;
-    document.getElementById("countdown-label").textContent =
-        arguments.length > 5 ? arguments[5] : "";
+    document.getElementById("countdown-label").textContent = countdownLabel;
 }
-
 function renderSchedule() {
     const container = document.getElementById("schedule-list");
 
