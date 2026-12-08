@@ -61,6 +61,16 @@ const weekdayTimes = [
     [820, 875]
 ];
 
+const mondayTimes = [
+    [495, 535],
+    [550, 590],
+    [605, 645],
+    [665, 705],
+    [725, 765],
+    [780, 820],
+    [835, 875]
+];
+
 const wednesdayTimes = [
     [495, 535],
     [550, 590],
@@ -119,6 +129,17 @@ function getEmoji(subject) {
     return "📚";
 }
 
+function getTimes(day, lessonCount) {
+    const times = (
+        day === 6 ? saturdayTimes :
+        day === 1 ? mondayTimes :
+        day === 3 ? wednesdayTimes :
+        weekdayTimes
+    );
+
+    return times.slice(0, lessonCount);
+}
+
 function updateSchoolTime() {
     const now = new Date();
     const day = now.getDay();
@@ -145,11 +166,7 @@ function updateSchoolTime() {
         return;
     }
 
-    const times = (
-        day === 6 ? saturdayTimes :
-        day === 3 ? wednesdayTimes :
-        weekdayTimes
-    ).slice(0, lessons.length);
+    const times = getTimes(day, lessons.length);
 
     const currentIndex = times.findIndex(([start, end]) =>
         currentTime >= start && currentTime < end
@@ -261,12 +278,7 @@ function renderSchedule() {
 
     for (let day = 1; day <= 6; day++) {
         const lessons = schedule[day];
-
-        const times = (
-            day === 6 ? saturdayTimes :
-            day === 3 ? wednesdayTimes :
-            weekdayTimes
-        ).slice(0, lessons.length);
+        const times = getTimes(day, lessons.length);
 
         const card = document.createElement("div");
         card.className = "schedule-day";
