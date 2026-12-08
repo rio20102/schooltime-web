@@ -61,6 +61,16 @@ const weekdayTimes = [
     [820, 875]
 ];
 
+const wednesdayTimes = [
+    [495, 535],
+    [550, 590],
+    [605, 645],
+    [665, 705],
+    [725, 765],
+    [780, 820],
+    [835, 875]
+];
+
 const saturdayTimes = [
     [495, 535],
     [555, 595],
@@ -135,8 +145,11 @@ function updateSchoolTime() {
         return;
     }
 
-    const times = (day === 6 ? saturdayTimes : weekdayTimes)
-        .slice(0, lessons.length);
+    const times = (
+        day === 6 ? saturdayTimes :
+        day === 3 ? wednesdayTimes :
+        weekdayTimes
+    ).slice(0, lessons.length);
 
     const currentIndex = times.findIndex(([start, end]) =>
         currentTime >= start && currentTime < end
@@ -175,26 +188,26 @@ function updateSchoolTime() {
     }
 
     if (
-    day === 6 &&
-    (
-        (currentTime >= 535 && currentTime < 555) ||
-        (currentTime >= 715 && currentTime < 735)
-    )
-) {
-    const next = lessons[nextIndex];
+        day === 6 &&
+        (
+            (currentTime >= 535 && currentTime < 555) ||
+            (currentTime >= 715 && currentTime < 735)
+        )
+    ) {
+        const next = lessons[nextIndex];
+        const difference = times[nextIndex][0] - currentTime;
 
-    const difference = times[nextIndex][0] - currentTime;
+        setStatus(
+            "СЕЙЧАС СТОЛОВАЯ",
+            "🍽️ Столовая",
+            currentTime < 555 ? "08:55 – 09:15" : "11:55 – 12:15",
+            `${getEmoji(next)} ${next}`,
+            `${difference} мин`,
+            "До начала следующего урока"
+        );
+        return;
+    }
 
-    setStatus(
-        "СЕЙЧАС СТОЛОВАЯ",
-        "🍽️ Столовая",
-        currentTime < 555 ? "08:55 – 09:15" : "11:55 – 12:15",
-        `${getEmoji(next)} ${next}`,
-        `${difference} мин`,
-        "До начала следующего урока"
-    );
-    return;
-}
     const next = lessons[nextIndex];
     const nextStart = times[nextIndex][0];
     const difference = nextStart - currentTime;
@@ -240,6 +253,7 @@ function setStatus(status, subject, time, nextSubject, countdown, countdownLabel
     document.getElementById("countdown").textContent = countdown;
     document.getElementById("countdown-label").textContent = countdownLabel;
 }
+
 function renderSchedule() {
     const container = document.getElementById("schedule-list");
 
@@ -247,7 +261,12 @@ function renderSchedule() {
 
     for (let day = 1; day <= 6; day++) {
         const lessons = schedule[day];
-        const times = (day === 6 ? saturdayTimes : weekdayTimes).slice(0, lessons.length);
+
+        const times = (
+            day === 6 ? saturdayTimes :
+            day === 3 ? wednesdayTimes :
+            weekdayTimes
+        ).slice(0, lessons.length);
 
         const card = document.createElement("div");
         card.className = "schedule-day";
